@@ -125,3 +125,60 @@ table { width: 100%; border-collapse: collapse; margin-top: 15px; }
 th { background-color: var(--primary-color); color: white; padding: 15px; text-align: left; }
 td { padding: 15px; border-bottom: 1px solid #eee; }
 tr:hover { background-color: #f1f1f1; }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 30px;
+  margin-top: 40px;
+}
+
+.dashboard-card {
+  background: white;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border-left: 5px solid var(--primary-color);
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+.card-icon {
+  font-size: 3rem;
+  margin-bottom: 10px;
+  opacity: 0.8;
+}
+
+.card-title {
+  font-size: 1.2rem;
+  color: #666;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.card-value {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: var(--primary-color);
+}
+
+.card-subtext {
+  font-size: 0.9rem;
+  color: #888;
+  margin-top: 5px;
+}
+
+.card-clientes { border-left-color: #0077b6; }
+.card-clientes .card-value { color: #0077b6; }
+
+.card-acomodacoes { border-left-color: #2a9d8f; }
+.card-acomodacoes .card-value { color: #2a9d8f; }
+
+.card-hospedagens { border-left-color: #ffb703; }
+.card-hospedagens .card-value { color: #fb8500; }

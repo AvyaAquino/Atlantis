@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-import Armazem from '../ts/dominio/armazem';
-import  Acomodacao  from '../ts/modelos/acomodacao';
+import http from '../http';
 
 import DiretorCasalSimples from '../ts/diretores/diretorCasalSimples';
 import DiretorFamiliaMais from '../ts/diretores/diretorFamiliaMais';
@@ -8,17 +7,26 @@ import DiretorFamiliaSimples from '../ts/diretores/diretorFamiliaSimples';
 import DiretorFamiliaSuper from '../ts/diretores/diretorFamiliaSuper';
 import DiretorSolteiroMais from '../ts/diretores/diretorSolteiroMais';
 import DiretorSolteiroSimples from '../ts/diretores/diretorSolteiroSimples';
-import { NomeAcomodacao } from '../ts/enumeracoes/NomeAcomodacao';
 
 export default function Acomodacoes() {
-    const [acomodacoes, setAcomodacoes] = useState<Acomodacao[]>([]);
+    const [acomodacoes, setAcomodacoes] = useState<any[]>([]);
     const [tipoSelecionado, setTipoSelecionado] = useState<string>('CasalSimples');
 
+    const carregarAcomodacoes = () => {
+        http.get('/acomodacoes')
+            .then(response => {
+                setAcomodacoes(response.data);
+            })
+            .catch(error => {
+                console.error("Erro ao listar acomodações:", error);
+            });
+    };
+
     useEffect(() => {
-        setAcomodacoes([...Armazem.InstanciaUnica.Acomodacoes]);
+        carregarAcomodacoes();
     }, []);
 
-    const handleConstruir = () => {
+    const handleConstruir = async () => {
         let diretor;
 
         switch (tipoSelecionado) {
@@ -31,18 +39,39 @@ export default function Acomodacoes() {
             default: diretor = new DiretorCasalSimples();
         }
 
-        const novaAcomodacao = diretor.construir();
-        Armazem.InstanciaUnica.Acomodacoes.push(novaAcomodacao);
-        setAcomodacoes([...Armazem.InstanciaUnica.Acomodacoes]);
-        
-        alert(`Sucesso! ${novaAcomodacao.NomeAcomodacao} criada.`);
+        const objetoConstruido = diretor.construir();
+
+        const payload = {
+            nomeAcomodacao: objetoConstruido.NomeAcomodacao,
+            camaSolteiro: objetoConstruido.CamaSolteiro,
+            camaCasal: objetoConstruido.CamaCasal,
+            suite: objetoConstruido.Suite,
+            climatizacao: objetoConstruido.Climatizacao,
+            garagem: objetoConstruido.Garagem
+        };
+
+        try {
+            await http.post('/acomodacao', payload);
+            
+            alert(`Sucesso! ${payload.nomeAcomodacao} criada e salva no banco.`);
+            
+            carregarAcomodacoes();
+        } catch (error) {
+            console.error(error);
+            alert("Erro ao salvar acomodação no servidor.");
+        }
     };
 
-    const handleExcluir = (item: Acomodacao) => {
-        const index = Armazem.InstanciaUnica.Acomodacoes.indexOf(item);
-        if (index > -1) {
-            Armazem.InstanciaUnica.Acomodacoes.splice(index, 1);
-            setAcomodacoes([...Armazem.InstanciaUnica.Acomodacoes]);
+    const handleExcluir = (id: number) => {
+        if (window.confirm("Tem certeza que deseja excluir esta acomodação?")) {
+            http.delete(`/acomodacao/${id}`)
+                .then(() => {
+                    carregarAcomodacoes();
+                })
+                .catch(error => {
+                    console.error(error);
+                    alert("Erro ao excluir. Verifique se ela não está vinculada a uma hospedagem.");
+                });
         }
     }
 
@@ -78,7 +107,7 @@ export default function Acomodacoes() {
                 </div>
             </div>
 
-            {/* Lista de Acomodações */}
+            {/* Lista de Acomodações vindo da API */}
             <div className="table-container">
                 <table>
                     <thead>
@@ -96,24 +125,24 @@ export default function Acomodacoes() {
                         {acomodacoes.length === 0 ? (
                             <tr>
                                 <td colSpan={7} className="empty-state">
-                                    Nenhuma acomodação construída.
+                                    Nenhuma acomodação encontrada no banco de dados.
                                 </td>
                             </tr>
                         ) : (
-                            acomodacoes.map((item, index) => (
-                                <tr key={index}>
-                                    <td>{item.NomeAcomodacao}</td>
+                            acomodacoes.map((item) => (
+                                <tr key={item.id}>
+                                    <td>{item.nomeAcomodacao}</td>
                                     
-                                    <td>{item.CamaSolteiro.toString()}</td>
-                                    <td>{item.CamaCasal.toString()}</td>
-                                    <td>{item.Suite.toString()}</td>
+                                    <td>{item.camaSolteiro}</td>
+                                    <td>{item.camaCasal}</td>
+                                    <td>{item.suite}</td>
                                     
-                                    <td>{item.Climatizacao ? 'Sim ❄️' : 'Não'}</td>
+                                    <td>{item.climatizacao ? 'Sim ❄️' : 'Não'}</td>
                                     
-                                    <td>{item.Garagem.toString()}</td>
+                                    <td>{item.garagem}</td>
                                     
                                     <td>
-                                        <button className="btn-danger" onClick={() => handleExcluir(item)}>
+                                        <button className="btn-danger" onClick={() => handleExcluir(item.id)}>
                                             X
                                         </button>
                                     </td>

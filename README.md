@@ -1,21 +1,47 @@
-# 🌊 Atlantis Water Park - Atividade IV (ATVIV)
+# 🌊 Atlantis Water Park - Atividade V (ATVV) - Full Stack
 
-Transformação do sistema CLI em um **Protótipo Navegável Web (SPA)**.
+Versão final do sistema, integrando o Front-end Web com um Back-end real e Banco de Dados.
+
+## 📂 Estrutura
+* **`atlantis-atv-v`**: Front-end (React + Vite).
+* **`atlantis-server`**: Back-end (Node.js + Express + Prisma).
 
 ## 🎯 Objetivos
-* Migrar a lógica de TypeScript para um projeto **React**.
-* Criar uma interface gráfica amigável e estilizada.
-* Implementar navegação (Rotas) entre Clientes, Acomodações e Hospedagens.
-* Manter a lógica de negócio (Builder, Singleton) funcionando no navegador.
+* Persistência de dados em Banco de Dados **SQLite**.
+* Criação de uma API REST para CRUD de Clientes, Acomodações e Hospedagens.
+* Cadastro de Dependentes com persistência relacional.
+* Dashboard inicial com indicadores.
 
-## 🛠️ Como Rodar
-1.  Abra o terminal na pasta do projeto (onde está o `package.json`).
+## 🛠️ Como Rodar (Passo a Passo)
+
+Você precisará de **dois terminais** abertos.
+
+**Passo 1: Iniciar o Back-end (Servidor)**
+1.  Entre na pasta `atlantis-server`:
+    ```bash
+    cd atlantis-server
+    ```
+2.  Instale as dependências e inicie o banco:
+    ```bash
+    npm install
+    npx prisma migrate dev --name init
+    ```
+3.  Rode o servidor:
+    ```bash
+    npx ts-node src/server.ts
+    ```
+
+**Passo 2: Iniciar o Front-end (React)**
+1.  Em outro terminal, entre na pasta `atlantis-atv-v`:
+    ```bash
+    cd atlantis-atv-v
+    ```
 2.  Instale as dependências:
     ```bash
     npm install
     ```
-3.  Inicie o servidor de desenvolvimento:
+3.  Rode o projeto:
     ```bash
     npm run dev
     ```
-4.  Acesse `http://localhost:5173` no seu navegador.
+4.  Acesse `http://localhost:5173`.

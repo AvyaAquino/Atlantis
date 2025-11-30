@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Cliente {
+  id             Int      @id @default(autoincrement())
+  nome           String
+  nomeSocial     String
+  dataNascimento DateTime
+  dataCadastro   DateTime @default(now())
+
+  endereco       Endereco?
+
+  documentos     Documento[]
+
+  telefones      Telefone[]
+
+  titularId      Int?        
+  titular        Cliente?    @relation("Familia", fields: [titularId], references: [id])
+  dependentes    Cliente[]   @relation("Familia")
+
+  hospedagens    Hospedagem[]
+}
+
+model Endereco {
+  id           Int    @id @default(autoincrement())
+  rua          String
+  bairro       String
+  cidade       String
+  estado       String
+  pais         String
+  codigoPostal String
+
+  clienteId    Int    @unique
+  cliente      Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+}
+
+model Telefone {
+  id        Int    @id @default(autoincrement())
+  ddd       String
+  numero    String
+
+  clienteId Int
+  cliente   Cliente @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+}
+
+model Documento {
+  id            Int      @id @default(autoincrement())
+  numero        String
+  tipo          String  
+  dataExpedicao DateTime
+
+  clienteId     Int
+  cliente       Cliente  @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+}
+
+model Acomodacao {
+  id              Int     @id @default(autoincrement())
+  nomeAcomodacao  String
+  camaSolteiro    Int
+  camaCasal       Int
+  suite           Int
+  climatizacao    Boolean
+  garagem         Int
+
+  hospedagens     Hospedagem[]
+}
+
+model Hospedagem {
+  id           Int      @id @default(autoincrement())
+  
+  dataEntrada  DateTime @default(now())
+  status       String   @default("Ativa")
+
+  clienteId    Int
+  cliente      Cliente  @relation(fields: [clienteId], references: [id])
+
+  acomodacaoId Int
+  acomodacao   Acomodacao @relation(fields: [acomodacaoId], references: [id])
+}

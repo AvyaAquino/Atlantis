@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Armazem from '../ts/dominio/armazem';
-import Cliente from '../ts/modelos/cliente';
-import Endereco from '../ts/modelos/endereco';
-import Telefone from '../ts/modelos/telefone';
-import Documento from '../ts/modelos/documento';
+import http from '../http'; 
 import { TipoDocumento } from '../ts/enumeracoes/TipoDocumento';
+
+interface DependenteForm {
+    nome: string;
+    nomeSocial: string;
+    dataNascimento: string;
+}
 
 export default function CadastroCliente() {
     const navigate = useNavigate();
@@ -25,7 +27,7 @@ export default function CadastroCliente() {
     const [ddd, setDdd] = useState('');
     const [numeroTel, setNumeroTel] = useState('');
 
-    const [dependentes, setDependentes] = useState<Cliente[]>([]);
+    const [dependentes, setDependentes] = useState<DependenteForm[]>([]);
     
     const [depNome, setDepNome] = useState('');
     const [depNomeSocial, setDepNomeSocial] = useState('');
@@ -37,9 +39,11 @@ export default function CadastroCliente() {
             return;
         }
 
-        const novoDep = new Cliente(depNome, depNomeSocial, new Date(depNasc));
-        
-        setDependentes([...dependentes, novoDep]);
+        setDependentes([...dependentes, { 
+            nome: depNome, 
+            nomeSocial: depNomeSocial, 
+            dataNascimento: depNasc 
+        }]);
         
         setDepNome('');
         setDepNomeSocial('');
@@ -52,36 +56,45 @@ export default function CadastroCliente() {
         setDependentes(novaLista);
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const titular = new Cliente(nome, nomeSocial, new Date(dataNasc));
+        if (depNome !== '' || depNasc !== '') {
+            if (!window.confirm("Você preencheu dados de um dependente mas não clicou em '+ Incluir'. Deseja salvar SEM esse dependente?")) {
+                return; 
+            }
+        }
 
-        const documento = new Documento(numDocumento, tipoDocumento, new Date()); 
-        titular.Documentos.push(documento);
-
-        const enderecoTitular = new Endereco(rua, bairro, cidade, estado, "Brasil", cep);
-        titular.setEndereco(enderecoTitular);
-
-        const telefoneTitular = new Telefone(ddd, numeroTel);
-        titular.Telefones.push(telefoneTitular);
-
-        dependentes.forEach(dep => {
-            dep.setTitular(titular);
+        const payload = {
+            nome: nome,
+            nomeSocial: nomeSocial,
+            dataNascimento: new Date(dataNasc).toISOString(),
             
-            const enderecoClone = new Endereco(rua, bairro, cidade, estado, "Brasil", cep);
-            dep.setEndereco(enderecoClone);
+            endereco: {
+                rua, bairro, cidade, estado, codigoPostal: cep, pais: 'Brasil'
+            },
+            telefones: [
+                { ddd, numero: numeroTel }
+            ],
+            documentos: [
+                { numero: numDocumento, tipo: tipoDocumento, dataExpedicao: new Date().toISOString() }
+            ],
+            
+            dependentes: dependentes.map(dep => ({
+                nome: dep.nome,
+                nomeSocial: dep.nomeSocial,
+                dataNascimento: new Date(dep.dataNascimento).toISOString()
+            }))
+        };
 
-            const telefoneClone = new Telefone(ddd, numeroTel);
-            dep.Telefones.push(telefoneClone);
-
-            titular.Dependentes.push(dep);
-        });
-
-        Armazem.InstanciaUnica.Clientes.push(titular);
-
-        alert(`Cliente cadastrado com sucesso! (${dependentes.length} dependentes vinculados)`);
-        navigate('/clientes');
+        try {
+            await http.post('/cliente', payload);
+            alert(`Cliente e ${dependentes.length} dependentes salvos com sucesso!`);
+            navigate('/clientes');
+        } catch (error) {
+            console.error(error);
+            alert("Erro ao cadastrar. Verifique o console.");
+        }
     };
 
     return (
@@ -165,8 +178,9 @@ export default function CadastroCliente() {
 
                 <hr style={{margin: '30px 0', border: '0', borderTop: '2px dashed #ccc'}}/>
 
+                {/* Seção Visual de Dependentes (Não salva no banco neste momento, apenas visual) */}
                 <h3 style={{color: '#d90429'}}>👨‍👩‍👧‍👦 Dependentes</h3>
-                <p style={{fontSize: '0.9em', color: '#666'}}>Adicione filhos ou cônjuges. Eles herdarão o endereço e telefone do titular.</p>
+                <p style={{fontSize: '0.9em', color: '#666'}}>Adicione dependentes à lista (apenas visualização no protótipo integrado).</p>
                 
                 <div style={{ backgroundColor: '#fff5f5', padding: '15px', borderRadius: '8px', border: '1px solid #ffc9c9' }}>
                     <div className="input-group">
@@ -194,7 +208,7 @@ export default function CadastroCliente() {
                         <ul style={{listStyle: 'none', padding: 0}}>
                             {dependentes.map((dep, index) => (
                                 <li key={index} style={{background: '#f8f9fa', padding: '10px', marginBottom: '5px', borderRadius: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-                                    <span>👤 <strong>{dep.Nome}</strong> ({new Date(dep.DataNascimento).toLocaleDateString()})</span>
+                                    <span>👤 <strong>{dep.nome}</strong> ({new Date(dep.dataNascimento).toLocaleDateString()})</span>
                                     <button type="button" onClick={() => handleRemoveDependente(index)} style={{background: 'transparent', color: 'red', border: '1px solid red', padding: '5px 10px'}}>
                                         Remover
                                     </button>
@@ -207,7 +221,7 @@ export default function CadastroCliente() {
                 <hr style={{margin: '30px 0', border: '0', borderTop: '2px solid #333'}}/>
 
                 <button type="submit" className="btn-primary" style={{width: '100%', fontSize: '1.2em', padding: '15px'}}>
-                    💾 SALVAR CADASTRO COMPLETO
+                    💾 SALVAR CADASTRO NO BANCO
                 </button>
             </form>
         </div>

@@ -1,38 +1,48 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Armazem from '../ts/dominio/armazem';
-import Cliente from '../ts/modelos/cliente';
+import http from '../http'; // Nossa conexão API
 import { TipoDocumento } from '../ts/enumeracoes/TipoDocumento';
+
+interface ClienteAPI {
+    id: number;
+    nome: string;
+    nomeSocial: string;
+    documentos: { numero: string; tipo: string }[];
+    dependentes: any[]; 
+}
 
 export default function Clientes() {
     const navigate = useNavigate();
-    const [clientes, setClientes] = useState<Cliente[]>([]);
+    const [clientes, setClientes] = useState<ClienteAPI[]>([]);
 
     useEffect(() => {
-        const dadosArmazem = Armazem.InstanciaUnica.Clientes;
-        setClientes([...dadosArmazem]); 
+        http.get('/clientes')
+            .then(response => {
+                setClientes(response.data);
+            })
+            .catch(erro => console.log("Erro ao carregar clientes:", erro));
     }, []);
 
-    const handleExcluir = (clienteParaExcluir: Cliente) => {
-        if (window.confirm(`Tem certeza que deseja excluir ${clienteParaExcluir.Nome}?`)) {
-            const index = Armazem.InstanciaUnica.Clientes.indexOf(clienteParaExcluir);
-            if (index > -1) {
-                Armazem.InstanciaUnica.Clientes.splice(index, 1);
-            }
-            
-            setClientes([...Armazem.InstanciaUnica.Clientes]);
+    const handleEditar = (index: number) => {
+        const cliente = clientes[index];
+        console.log("Cliente indo para edição:", cliente);
+        navigate('/editar-cliente', { state: { clienteId: cliente.id, clienteObj: cliente } });
+    };
+
+    const handleExcluir = (id: number, nome: string) => {
+        if (window.confirm(`Tem certeza que deseja excluir ${nome}?`)) {
+            http.delete(`/cliente/${id}`)
+                .then(() => {
+                    setClientes(clientes.filter(c => c.id !== id));
+                    alert("Cliente excluído!");
+                })
+                .catch(erro => alert("Erro ao excluir. Verifique se ele tem hospedagens ativas."));
         }
     };
 
-    const handleEditar = (index: number) => {
-        navigate('/editar-cliente', { state: { indice: index } });
-    };
-
     const getTextoDocumento = (doc: any) => {
-        if (doc.Tipo === TipoDocumento.CPF) return `CPF: ${doc.Numero}`;
-        if (doc.Tipo === TipoDocumento.RG) return `RG: ${doc.Numero}`;
-        if (doc.Tipo === TipoDocumento.Passaporte) return `Passaporte: ${doc.Numero}`;
-        return `Doc: ${doc.Numero}`;
+        if (!doc) return 'Sem documento';
+        return `${doc.tipo}: ${doc.numero}`;
     };
 
     return (
@@ -58,27 +68,24 @@ export default function Clientes() {
                         {clientes.length === 0 ? (
                             <tr>
                                 <td colSpan={4} className="empty-state">
-                                    Nenhum cliente cadastrado.
+                                    Nenhum cliente encontrado ou carregando...
                                 </td>
                             </tr>
                         ) : (
                             clientes.map((cliente, index) => (
-                                <tr key={index}>
-                                    <td>{cliente.Nome}</td>
-                                    <td>{cliente.NomeSocial}</td>
+                                <tr key={cliente.id}>
+                                    <td>{cliente.nome}</td>
+                                    <td>{cliente.nomeSocial}</td>
                                     <td>
-                                        {cliente.Documentos.length > 0 
-                                            ? getTextoDocumento(cliente.Documentos[0])
+                                        {cliente.documentos.length > 0 
+                                            ? getTextoDocumento(cliente.documentos[0])
                                             : 'Sem documento'}
                                     </td>
                                     <td>
                                         <button className="btn-edit" onClick={() => handleEditar(index)}>
                                             Editar
                                         </button>
-                                        <button 
-                                            className="btn-danger" 
-                                            onClick={() => handleExcluir(cliente)}
-                                        >
+                                        <button className="btn-danger" onClick={() => handleExcluir(cliente.id, cliente.nome)}>
                                             Excluir
                                         </button>
                                     </td>
