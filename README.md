@@ -32,9 +32,9 @@ Você precisará de **dois terminais** abertos.
     ```
 
 **Passo 2: Iniciar o Front-end (React)**
-1.  Em outro terminal, entre na pasta `atlantis-atv-v`:
+1.  Em outro terminal, entre na pasta `atlantis-web`:
     ```bash
-    cd atlantis-atv-v
+    cd atlantis-web
     ```
 2.  Instale as dependências:
     ```bash
