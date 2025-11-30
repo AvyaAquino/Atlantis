@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "prompt-sync": "^4.2.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node js/app/app.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.3"
+  }
+}
