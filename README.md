@@ -1,11 +1,11 @@
-# 🌊 Atlantis Water Park - Atividade II (ATVII)
+# 🌊 Atlantis Water Park - Atividade III (ATVIII)
 
-Evolução do sistema CLI com foco em arquitetura robusta e novos padrões de projeto.
+Inclusão do módulo de Acomodações e Hospedagens, utilizando padrões de construção de objetos complexos.
 
 ## 🎯 Objetivos
-* Implementar o padrão **Singleton** (classe `Armazem`) para simular um banco de dados em memória.
-* Implementar o padrão **Strategy** para gerenciar os Menus e Processos do sistema.
-* Listagens específicas (Dependentes por Titular e vice-versa).
+* Implementar o padrão **Builder** para criar diferentes tipos de Acomodações (Casal Simples, Família Super, etc.).
+* Utilizar a classe `Diretor` para gerenciar a construção.
+* Sistema de Check-in (Vínculo entre Cliente e Acomodação).
 
 ## 🛠️ Como Rodar
 1.  Abra o terminal na pasta do projeto.
