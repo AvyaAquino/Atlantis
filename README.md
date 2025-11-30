@@ -1,19 +1,21 @@
-# 🌊 Atlantis Water Park - Atividade III (ATVIII)
+# 🌊 Atlantis Water Park - Atividade IV (ATVIV)
 
-Inclusão do módulo de Acomodações e Hospedagens, utilizando padrões de construção de objetos complexos.
+Transformação do sistema CLI em um **Protótipo Navegável Web (SPA)**.
 
 ## 🎯 Objetivos
-* Implementar o padrão **Builder** para criar diferentes tipos de Acomodações (Casal Simples, Família Super, etc.).
-* Utilizar a classe `Diretor` para gerenciar a construção.
-* Sistema de Check-in (Vínculo entre Cliente e Acomodação).
+* Migrar a lógica de TypeScript para um projeto **React**.
+* Criar uma interface gráfica amigável e estilizada.
+* Implementar navegação (Rotas) entre Clientes, Acomodações e Hospedagens.
+* Manter a lógica de negócio (Builder, Singleton) funcionando no navegador.
 
 ## 🛠️ Como Rodar
-1.  Abra o terminal na pasta do projeto.
+1.  Abra o terminal na pasta do projeto (onde está o `package.json`).
 2.  Instale as dependências:
     ```bash
     npm install
     ```
-3.  Execute o projeto:
+3.  Inicie o servidor de desenvolvimento:
     ```bash
-    npx ts-node src/ts/app/app.ts
+    npm run dev
     ```
+4.  Acesse `http://localhost:5173` no seu navegador.
